@@ -14,7 +14,7 @@ class RawMaterial extends Model
     // The table only has updated_at (no created_at)
     const CREATED_AT = null;
 
-    protected $fillable = ['nama_bahan', 'satuan', 'stok_saat_ini', 'stok_minimum', 'id_supplier', 'pemakaian_per_kg', 'id_tambahan_pemicu', 'harga_satuan'];
+    protected $fillable = ['nama_bahan', 'satuan', 'stok_saat_ini', 'stok_minimum', 'id_supplier', 'pemakaian_per_kg', 'id_tambahan_pemicu', 'harga_satuan', 'kelompok_pemakaian'];
 
     protected function casts(): array
     {

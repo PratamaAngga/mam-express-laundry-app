@@ -7,6 +7,7 @@ use App\Models\RawMaterial;
 use App\Models\RestockDetail;
 use App\Models\StockLog;
 use App\Models\Supplier;
+use App\Services\StockService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -56,6 +57,8 @@ class ProductController extends Controller
             'stok_minimum'  => 0,
             'id_supplier'   => $supplier->id_supplier,
             'harga_satuan'  => $data['harga_satuan'],
+            // tebakan dari nama; produk baru tetap tidak dipotong otomatis sampai owner mengisi laju pemakaiannya
+            'kelompok_pemakaian' => StockService::guessGroup($data['nama_bahan']),
         ]);
 
         return redirect()
