@@ -102,6 +102,8 @@ Route::middleware(['auth', 'role:kasir'])->prefix('cashier')->name('cashier.')->
     // Dicek tiap kali kasir mengetik nomor di form pesanan; dibatasi supaya nomor tidak bisa ditebak beruntun
     Route::get('/customers/lookup', [CustomerController::class, 'lookup'])->middleware('throttle:60,1')->name('customers.lookup');
     Route::get('/receipt', [ReceiptController::class, 'index'])->name('receipt.index');
+    Route::patch('/customers/{id}', [CustomerController::class, 'update'])->whereNumber('id')->name('customers.update');
+    Route::delete('/customers/{id}', [CustomerController::class, 'destroy'])->whereNumber('id')->name('customers.destroy');
 });
 
 Route::middleware(['auth', 'role:petugas_processing'])->prefix('processing')->name('processing.')->group(function () {
