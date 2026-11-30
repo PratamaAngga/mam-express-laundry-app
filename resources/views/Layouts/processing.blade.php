@@ -92,8 +92,6 @@
                     </span>
                     <span class="muted small topbar-date">{{ now()->format('l, j F Y') }}</span>
                     <span class="online"><span class="live-dot"></span> All systems online</span>
-                    <a href="#" class="bell" aria-label="Notifications"><x-icon name="bell"
-                            :size="16" /></a>
                 </div>
             </header>
 
