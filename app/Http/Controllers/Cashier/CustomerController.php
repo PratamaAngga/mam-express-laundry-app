@@ -8,6 +8,9 @@ use App\Models\Order;
 use App\Services\OrderService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -138,5 +141,77 @@ class CustomerController extends Controller
             ->sortByDesc(fn ($c) => $c['last_visit']->timestamp)
             ->values()
             ->all();
+    }
+
+    /**
+     * Edit a customer's name or WhatsApp number.
+     * Orders stay linked because they reference the customer by id.
+     */
+    public function update(Request $request, int $id)
+    {
+        $customer = DB::table('pelanggan')->where('id_pelanggan', $id)->first();
+        abort_unless($customer, 404);
+
+        // Same format as registration: "0812 3456 7890" / "+62 812..." -> "081234567890"
+        $request->merge(['no_telepon' => $this->normalizePhone((string) $request->input('no_telepon'))]);
+
+        $data = $request->validateWithBag('customerEdit', [
+            'nama'       => ['required', 'string', 'max:100'],
+            'no_telepon' => ['required', 'regex:/^08\d{8,12}$/',
+                             Rule::unique('pelanggan', 'no_telepon')->ignore($id, 'id_pelanggan')],
+        ], [
+            'nama.required'       => 'Customer name is required.',
+            'no_telepon.required' => 'WhatsApp number is required.',
+            'no_telepon.regex'    => 'Please enter a valid WhatsApp number, e.g. 081234567890.',
+            'no_telepon.unique'   => 'This WhatsApp number already belongs to another customer.',
+        ]);
+
+        DB::table('pelanggan')->where('id_pelanggan', $id)->update([
+            'nama'       => trim($data['nama']),
+            'no_telepon' => $data['no_telepon'],
+            'updated_at' => now(),
+        ]);
+
+        return back()->with('status', trim($data['nama']) . ' has been updated.');
+    }
+
+    /**
+     * Delete a customer. Only allowed when the customer has no orders,
+     * because order history must stay intact.
+     */
+    public function destroy(int $id)
+    {
+        $customer = DB::table('pelanggan')->where('id_pelanggan', $id)->first();
+        abort_unless($customer, 404);
+
+        $orders = DB::table('pesanan')->where('id_pelanggan', $id)->count();
+
+        if ($orders > 0) {
+            return back()->with(
+                'error',
+                $customer->nama . ' cannot be deleted because this customer has ' . $orders
+                . ' order(s). Order history must stay intact.'
+            );
+        }
+
+        try {
+            DB::table('pelanggan')->where('id_pelanggan', $id)->delete();
+        } catch (QueryException $e) {
+            return back()->with('error', $customer->nama . ' is still referenced by other data and cannot be deleted.');
+        }
+
+        return back()->with('status', $customer->nama . ' has been deleted.');
+    }
+
+    /** "08 12 3456 7890", "+62 812-3456-7890", "0812…" -> "081234567890" */
+    private function normalizePhone(string $value): string
+    {
+        $digits = preg_replace('/\D+/', '', $value);
+
+        if (str_starts_with($digits, '62')) {
+            $digits = '0' . substr($digits, 2);
+        }
+
+        return $digits;
     }
 }
