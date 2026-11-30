@@ -37,6 +37,10 @@
                     class="{{ request()->routeIs('processing.home') ? 'active' : '' }}">
                     <x-icon name="home" /> Home
                 </a>
+                <a href="{{ route('processing.orders') }}"
+                    class="{{ request()->routeIs('processing.orders') ? 'active' : '' }}">
+                    <x-icon name="clipboard" /> Order list
+                </a>
                 <a href="{{ route('processing.work-session') }}"
                     class="{{ request()->routeIs('processing.work-session') ? 'active' : '' }}">
                     <x-icon name="scan-line" /> Work session

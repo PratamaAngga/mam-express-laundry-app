@@ -18,6 +18,57 @@ class ProcessingController extends Controller
         return view('processing.home', $this->data());
     }
 
+    // Halaman Order list: antrean pesanan yang masih berjalan untuk petugas processing
+    public function orders()
+    {
+        $role = auth()->user()->role;
+        $statusOrder = [Order::STATUS_QUEUED => 1, Order::STATUS_PROCESSED => 2, Order::STATUS_PACKED => 3];
+
+        // Pesanan selesai tidak ditampilkan; yang paling lama menunggu ada di atas
+        $orders = Order::with(['customer', 'service', 'additionalServices'])
+            ->where('status', '!=', Order::STATUS_DONE)
+            ->orderBy('waktu_pesanan')
+            ->orderBy('id_pesanan')
+            ->limit(200)
+            ->get()
+            ->sortBy(fn (Order $o) => $statusOrder[$o->status] ?? 9)
+            ->values()
+            ->map(function (Order $o) use ($role) {
+                $due = $o->waktu_pesanan->copy()->addDays($o->service->estimasi_hari);
+                $next = OrderStatusService::next($o->status);
+
+                return [
+                    'code' => $o->kode_pesanan,
+                    'customer' => $o->customer->nama,
+                    'weight' => Order::kg($o->berat_kg),
+                    'service' => $o->service->nama_layanan,
+                    'addons' => $o->additionalServices->pluck('nama_tambahan')->all(),
+                    'status' => $o->status,
+                    'placed' => $o->waktu_pesanan->format('j M, H.i'),
+                    'due' => $due->format('j M, H.i'),
+                    'overdue' => $due->isPast(),
+                    // Tombol aksi hanya untuk langkah yang memang jatah role ini
+                    'can_advance' => OrderStatusService::allowed($role, $o->status),
+                    'next_label' => $next ? (Order::STATUS_LABELS[$next] ?? $next) : null,
+                ];
+            })
+            ->all();
+
+        $count = fn (string $status) => count(array_filter($orders, fn ($o) => $o['status'] === $status));
+
+        return view('processing.orders', $this->data() + [
+            'orders' => $orders,
+            'statuses' => Order::STATUS_LABELS,
+            'counts' => [
+                'all' => count($orders),
+                'queued' => $count(Order::STATUS_QUEUED),
+                'processing' => $count(Order::STATUS_PROCESSED),
+                'ready' => $count(Order::STATUS_PACKED),
+                'overdue' => count(array_filter($orders, fn ($o) => $o['overdue'])),
+            ],
+        ]);
+    }
+
     // Halaman Work session (scan -> konfirmasi -> update)
     public function workSession()
     {

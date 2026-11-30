@@ -108,6 +108,7 @@ Route::middleware(['auth', 'role:kasir'])->prefix('cashier')->name('cashier.')->
 
 Route::middleware(['auth', 'role:petugas_processing'])->prefix('processing')->name('processing.')->group(function () {
     Route::get('/', [ProcessingController::class, 'home'])->name('home');
+    Route::get('/orders', [ProcessingController::class, 'orders'])->name('orders');
     Route::get('/work-session', [ProcessingController::class, 'workSession'])->name('work-session');
     Route::post('/shift/start', [ProcessingController::class, 'startShift'])->name('shift.start');
     Route::post('/shift/finish', [ProcessingController::class, 'finishShift'])->name('shift.finish');
