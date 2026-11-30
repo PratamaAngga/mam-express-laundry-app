@@ -73,10 +73,6 @@
                     <span class="muted">Cashier</span> <span class="muted">&rsaquo;</span>
                     <strong>@yield('breadcrumb', 'New Order')</strong>
                 </div>
-                <div class="topbar-right">
-                    <span class="muted small">{{ now()->format('l, F j, Y') }}</span>
-                    <a href="#" class="bell" aria-label="Notifications"><x-icon name="bell" :size="16" /></a>
-                </div>
             </header>
 
             <main class="content">
