@@ -112,7 +112,9 @@
                                     <span class="text-red-600">Your Account</span>
                                 @else
                                     <form method="POST" action="{{ route('owner.employees.status', $u) }}"
-                                        @if ($u->status_aktif) onsubmit="return confirm('Deactivate this account? The employee will lose access.')" @endif>
+                                        @if ($u->status_aktif) data-confirm-title="Deactivate {{ $u->nama }}'s account?"
+                                            data-confirm-text="The employee will lose access. Their order history stays saved."
+                                            data-confirm-button="Yes, deactivate" @endif>
                                         @csrf
                                         @method('PATCH')
                                         @if ($u->status_aktif)
@@ -226,4 +228,74 @@
             </div>
         </div>
     </div>
+
+    {{-- Deactivate confirmation (same look as the Log out dialog) --}}
+    <dialog id="confirm-dialog" class="w-[92%] max-w-sm rounded-2xl p-0 shadow-xl backdrop:bg-black/40">
+        <div class="p-6">
+            <div class="flex items-start gap-4">
+                <span
+                    class="w-11 h-11 shrink-0 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-xl">
+                    <i class="ti ti-user-off"></i>
+                </span>
+                <div>
+                    <h2 id="confirm-dialog-title" class="text-lg font-semibold text-[#12332d]">Are you sure?</h2>
+                    <p id="confirm-dialog-text" class="mt-1 text-sm text-gray-500"></p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" autofocus id="confirm-dialog-cancel"
+                    class="rounded-lg border border-gray-200 bg-white px-5 py-2.5 text-sm font-semibold text-[#12332d] hover:bg-gray-50">
+                    Cancel
+                </button>
+                <button type="button" id="confirm-dialog-ok"
+                    class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700">
+                    Yes, deactivate
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        (function() {
+            var dialog = document.getElementById('confirm-dialog');
+            var titleEl = document.getElementById('confirm-dialog-title');
+            var textEl = document.getElementById('confirm-dialog-text');
+            var okBtn = document.getElementById('confirm-dialog-ok');
+            var cancelBtn = document.getElementById('confirm-dialog-cancel');
+            var pending = null;
+
+            // Any form with data-confirm-title opens the dialog before submitting
+            document.addEventListener('submit', function(e) {
+                var form = e.target;
+                if (!form.dataset || !form.dataset.confirmTitle) return;
+                e.preventDefault();
+                pending = form;
+                titleEl.textContent = form.dataset.confirmTitle;
+                textEl.textContent = form.dataset.confirmText || '';
+                okBtn.textContent = form.dataset.confirmButton || 'Yes, continue';
+                dialog.showModal();
+            }, true);
+
+            okBtn.addEventListener('click', function() {
+                var form = pending;
+                pending = null;
+                dialog.close();
+                if (form) form.submit();
+            });
+
+            cancelBtn.addEventListener('click', function() {
+                pending = null;
+                dialog.close();
+            });
+
+            // Clicking the dark area outside the box also closes the dialog (Esc works by default)
+            dialog.addEventListener('click', function(e) {
+                if (e.target === dialog) {
+                    pending = null;
+                    dialog.close();
+                }
+            });
+        })();
+    </script>
 @endsection
