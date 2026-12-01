@@ -117,7 +117,7 @@
                             <div class="relative">
                                 <input type="password" name="password" id="password" autocomplete="new-password"
                                     placeholder="Create a password"
-                                    class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 @error('password') border-red-500 @enderror">
+                                    class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-11 text-sm [&::-ms-reveal]:hidden [&::-ms-clear]:hidden focus:outline-none focus:ring-2 focus:ring-teal-600 @error('password') border-red-500 @enderror">
                                 <button type="button" data-toggle-password="password" title="Show or hide password"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-lg text-gray-400 hover:text-gray-600">
                                     <i class="ti ti-eye"></i>
@@ -136,7 +136,7 @@
                             <div class="relative">
                                 <input type="password" name="password_confirmation" id="password_confirmation"
                                     autocomplete="new-password" placeholder="Re-enter your password"
-                                    class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600">
+                                    class="w-full border border-gray-200 rounded-lg px-4 py-3 pr-11 text-sm [&::-ms-reveal]:hidden [&::-ms-clear]:hidden focus:outline-none focus:ring-2 focus:ring-teal-600">
                                 <button type="button" data-toggle-password="password_confirmation"
                                     title="Show or hide password"
                                     class="absolute right-3 top-1/2 -translate-y-1/2 text-lg text-gray-400 hover:text-gray-600">
