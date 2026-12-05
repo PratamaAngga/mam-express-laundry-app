@@ -191,6 +191,17 @@
                         @enderror
                     </div>
 
+                    <div>
+                        <label for="no_hp" class="block text-sm mb-1.5">WhatsApp Number</label>
+                        <input type="text" name="no_hp" id="no_hp" value="{{ old('no_hp', $editing->no_hp) }}"
+                            placeholder="081234567890" inputmode="numeric"
+                            class="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600 @error('no_hp') border-red-500 @enderror">
+                        <p class="text-xs text-gray-400 mt-1">Also used as this employee's login number.</p>
+                        @error('no_hp')
+                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="flex items-center gap-3">
                         <button type="submit"
                             class="bg-teal-700 hover:bg-teal-800 text-white font-semibold rounded-lg px-6 py-3 text-sm">Save
