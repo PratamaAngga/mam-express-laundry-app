@@ -51,4 +51,16 @@ class SecurityGuardsTest extends TestCase
 
         $this->assertStringContainsString('is_active', $restock);
     }
+
+    public function test_proxy_dipercaya_dan_https_dipaksa_di_produksi(): void
+    {
+        $this->assertStringContainsString('trustProxies', $this->source('bootstrap/app.php'));
+        $this->assertStringContainsString('forceScheme', $this->source('app/Providers/AppServiceProvider.php'));
+    }
+
+    public function test_deploy_menjalankan_web_dan_worker_antrian(): void
+    {
+        $this->assertStringContainsString('start.sh', $this->source('Procfile'));
+        $this->assertStringContainsString('queue:work', $this->source('start.sh'));
+    }
 }
