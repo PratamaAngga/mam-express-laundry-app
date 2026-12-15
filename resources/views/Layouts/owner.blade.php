@@ -86,10 +86,7 @@
                 </a>
             @endforeach
         </nav>
-
-        <div class="px-6 py-3 text-sm text-gray-500 flex items-center gap-3">
-            <i class="ti ti-help-circle text-lg"></i> Help Center
-        </div>
+        
         <div class="mx-4 border-t border-gray-100"></div>
         <div class="px-5 py-4 flex items-center gap-3">
             <div class="w-9 h-9 rounded-full bg-teal-50 text-teal-700 font-semibold flex items-center justify-center">
