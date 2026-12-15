@@ -47,7 +47,6 @@
             </nav>
 
             <div class="sidebar-bottom">
-                <a href="#" class="help"><x-icon name="help-circle" :size="16" /> Help Center</a>
                 <div class="user">
                     <span class="avatar">{{ strtoupper(mb_substr(auth()->user()->nama, 0, 1)) }}</span>
                     <span class="user-info"><strong>{{ auth()->user()->nama }}</strong><br><span
