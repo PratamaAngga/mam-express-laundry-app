@@ -116,10 +116,6 @@
                 <span class="font-medium">@yield('title')</span>
             </nav>
 
-            <div class="ml-auto flex items-center gap-5 text-sm text-gray-500">
-                <span class="hidden sm:inline">{{ now()->locale('en')->isoFormat('dddd, MMMM D, YYYY') }}</span>
-                <button class="text-xl text-gray-500 hover:text-gray-800"><i class="ti ti-bell"></i></button>
-            </div>
         </header>
 
         <main class="px-4 sm:px-10 py-8">
