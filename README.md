@@ -1,58 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mam Express Laundry
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi pengelolaan laundry (Laravel 13) untuk empat peran: Owner/Admin, Kasir, Petugas Processing, dan Supplier. Panduan ini untuk menjalankan di komputer lokal dengan SQLite.
 
-## About Laravel
+## Kebutuhan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.4 atau lebih baru, dengan ekstensi `pdo_sqlite`, `mbstring`, dan `dom`
+- Composer
+- Koneksi internet (ikon, font, dan grafik dimuat dari CDN)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Node.js tidak diperlukan untuk menjalankan halaman aplikasi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Cara menjalankan
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+> **Penting:** pakai `.env` baru dari `.env.example`. Jika `.env` lama masih menunjuk ke basis data Supabase, perintah `migrate:fresh` akan **menghapus seluruh data di sana**. Ganti nama `.env` lama terlebih dahulu.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/PratamaAngga/mam-express-laundry-app.git
+cd mam-express-laundry-app
+composer install
+cp .env.example .env
+php artisan key:generate
+php -r "touch('database/database.sqlite');"
+php artisan migrate:fresh --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Di Command Prompt Windows, ganti `cp` dengan `copy`.
 
-## Contributing
+Buka http://localhost:8000/login.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun uji
 
-## Code of Conduct
+Kata sandi semua akun: `password123` (hanya untuk data uji lokal).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Peran | Email |
+|---|---|
+| Owner/Admin | owner@mamexpress.test |
+| Kasir | kartiko@gmail.com |
+| Kasir | rizky@mamexpress.test |
+| Kasir (nonaktif, untuk uji penolakan login) | lia@mamexpress.test |
+| Supplier (PT Aroma Bersih) | aroma@mamexpress.test |
+| Supplier (CV Kemasan Jaya) | kemasan@mamexpress.test |
 
-## Security Vulnerabilities
+### Petugas Processing
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Data awal belum menyediakan akun petugas, jadi buat sekali:
 
-## License
+1. Buka `/register`, pilih **Processing Staff**, lalu isi data (contoh email `processing@mamexpress.test`, kata sandi `password123`).
+2. Login sebagai Owner, buka halaman **Employee**, klik **Activate** pada akun tersebut.
+3. Logout, lalu login dengan akun petugas.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Notifikasi WhatsApp
+
+Bawaannya `WHATSAPP_DRIVER=log`: pesan hanya dicatat dan **tidak dikirim**. Untuk memproses antrean pesan, jalankan di terminal kedua:
+
+```bash
+php artisan queue:work
+```
+
+Pengiriman sungguhan memakai `WHATSAPP_DRIVER=fonnte` dan `FONNTE_TOKEN` di `.env`. Jangan commit berkas `.env`.
+
+## Pengujian otomatis
+
+```bash
+php artisan test
+```
